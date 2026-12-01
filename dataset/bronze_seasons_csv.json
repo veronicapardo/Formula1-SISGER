@@ -1,0 +1,35 @@
+{
+	"name": "bronze_seasons_csv",
+	"properties": {
+		"linkedServiceName": {
+			"referenceName": "sa_formula1",
+			"type": "LinkedServiceReference"
+		},
+		"folder": {
+			"name": "Bronze/csv"
+		},
+		"annotations": [],
+		"type": "DelimitedText",
+		"typeProperties": {
+			"location": {
+				"type": "AzureBlobFSLocation",
+				"fileName": "seasons.csv",
+				"fileSystem": "raw"
+			},
+			"columnDelimiter": ",",
+			"escapeChar": "\\",
+			"firstRowAsHeader": true,
+			"quoteChar": "\""
+		},
+		"schema": [
+			{
+				"name": "year",
+				"type": "String"
+			},
+			{
+				"name": "url",
+				"type": "String"
+			}
+		]
+	}
+}
