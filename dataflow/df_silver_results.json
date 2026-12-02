@@ -92,7 +92,7 @@
 				"          fastestLapSpeed = iif(isNull(fastestLapSpeed) || trim(toString(fastestLapSpeed)) == '' || trim(toString(fastestLapSpeed)) == '\\\\N', toDecimal(null(),10,3), toDecimal(trim(toString(fastestLapSpeed)),10,3)),",
 				"          number = iif(isNull(number) || trim(toString(number)) == '' || trim(toString(number)) == '\\\\N', toString(null()), trim(toString(number))),",
 				"          positionText = iif(isNull(number) || trim(toString(number)) == '' || trim(toString(number)) == '\\\\N', toString(null()), trim(toString(number)))) ~> derivedColumn4",
-				"derivedColumn4 split(!isNull(resultId) && !isNull(raceId) && !isNull(obligados@driverId) && !isNull(obligados@constructorId),",
+				"derivedColumn4 split(!isNull(resultId) && !isNull(raceId) && !isNull(driverId) && !isNull(constructorId),",
 				"     disjoint: false) ~> split1@(validos, rechazados)",
 				"source1 aggregate(groupBy(resultId),",
 				"     raceId = first(raceId),",
