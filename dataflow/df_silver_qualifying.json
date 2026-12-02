@@ -1,0 +1,94 @@
+{
+	"name": "df_silver_qualifying",
+	"properties": {
+		"folder": {
+			"name": "Silver"
+		},
+		"type": "MappingDataFlow",
+		"typeProperties": {
+			"sources": [
+				{
+					"dataset": {
+						"referenceName": "dw_bronze_qualifying_sql",
+						"type": "DatasetReference"
+					},
+					"name": "source1"
+				}
+			],
+			"sinks": [
+				{
+					"dataset": {
+						"referenceName": "dw_silver_qualifying_sql",
+						"type": "DatasetReference"
+					},
+					"name": "sink1"
+				}
+			],
+			"transformations": [
+				{
+					"name": "derivedColumn1"
+				}
+			],
+			"scriptLines": [
+				"source(output(",
+				"          qualifyId as string,",
+				"          raceId as string,",
+				"          driverId as string,",
+				"          constructorId as string,",
+				"          number as string,",
+				"          position as string,",
+				"          q1 as string,",
+				"          q2 as string,",
+				"          q3 as string",
+				"     ),",
+				"     allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     isolationLevel: 'READ_UNCOMMITTED',",
+				"     format: 'table') ~> source1",
+				"source1 derive(qualifyId = iif(isNull(qualifyId) || trim(toString(qualifyId)) == '' \r",
+				"|| trim(toString(qualifyId)) == '\\\\N', toInteger(null()), toInteger(trim(toString(qualifyId)))),",
+				"          raceId = iif(isNull(raceId) || trim(toString(raceId)) == '' || trim(toString(raceId)) == '\\\\N', toInteger(null()), toInteger(trim(toString(raceId)))),",
+				"          driverId = iif(isNull(driverId) || trim(toString(driverId)) == '' || trim(toString(driverId)) == '\\\\N', toInteger(null()), toInteger(trim(toString(driverId)))),",
+				"          constructorId = iif(isNull(constructorId) || trim(toString(constructorId)) == '' || trim(toString(constructorId)) == '\\\\N', toInteger(null()), toInteger(trim(toString(constructorId)))),",
+				"          number = iif(isNull(number) || trim(toString(number)) == '' || trim(toString(number)) == '\\\\N', toInteger(null()), toInteger(trim(toString(number)))),",
+				"          position = iif(isNull(position) || trim(toString(position)) == '' \r",
+				"|| trim(toString(position)) == '\\\\N', toInteger(null()), toInteger(trim(toString(position)))),",
+				"          q1 = iif(isNull(q1) || trim(q1) == '' || trim(q1) == '\\\\N', toString(null()), trim(q1)),",
+				"          q2 = iif(isNull(q2) || trim(q2) == '' || trim(q2) == '\\\\N', toString(null()), trim(q2)),",
+				"          q3 = iif(isNull(q3) || trim(q3) == '' || trim(q3) == '\\\\N', toString(null()), trim(q3))) ~> derivedColumn1",
+				"derivedColumn1 sink(allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     input(",
+				"          qualify_id as integer,",
+				"          race_id as integer,",
+				"          driver_id as integer,",
+				"          constructor_id as integer,",
+				"          car_number as string,",
+				"          position as integer,",
+				"          q1_time as string,",
+				"          q2_time as string,",
+				"          q3_time as string",
+				"     ),",
+				"     deletable:false,",
+				"     insertable:true,",
+				"     updateable:false,",
+				"     upsertable:false,",
+				"     format: 'table',",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true,",
+				"     errorHandlingOption: 'stopOnFirstError',",
+				"     mapColumn(",
+				"          qualify_id = qualifyId,",
+				"          race_id = raceId,",
+				"          driver_id = driverId,",
+				"          constructor_id = constructorId,",
+				"          car_number = number,",
+				"          position,",
+				"          q1_time = q1,",
+				"          q2_time = q2,",
+				"          q3_time = q3",
+				"     )) ~> sink1"
+			]
+		}
+	}
+}

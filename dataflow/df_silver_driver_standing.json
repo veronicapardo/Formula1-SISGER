@@ -1,0 +1,84 @@
+{
+	"name": "df_silver_driver_standing",
+	"properties": {
+		"folder": {
+			"name": "Silver"
+		},
+		"type": "MappingDataFlow",
+		"typeProperties": {
+			"sources": [
+				{
+					"dataset": {
+						"referenceName": "dw_bronze_driver_standings_sql",
+						"type": "DatasetReference"
+					},
+					"name": "source1"
+				}
+			],
+			"sinks": [
+				{
+					"dataset": {
+						"referenceName": "dw_silver_driver_standing_sql",
+						"type": "DatasetReference"
+					},
+					"name": "sink1"
+				}
+			],
+			"transformations": [
+				{
+					"name": "derivedColumn1"
+				}
+			],
+			"scriptLines": [
+				"source(output(",
+				"          driverStandingsId as string,",
+				"          raceId as string,",
+				"          driverId as string,",
+				"          points as string,",
+				"          position as string,",
+				"          positionText as string,",
+				"          wins as string",
+				"     ),",
+				"     allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     isolationLevel: 'READ_UNCOMMITTED',",
+				"     format: 'table') ~> source1",
+				"source1 derive(driverStandingsId = iif(isNull(driverStandingsId) || trim(toString(driverStandingsId)) == '' || trim(toString(driverStandingsId)) == '\\\\N', toInteger(null()), toInteger(trim(toString(driverStandingsId)))),",
+				"          raceId = iif(isNull(raceId) || trim(toString(raceId)) == '' || trim(toString(raceId)) == '\\\\N', toInteger(null()), toInteger(trim(toString(raceId)))),",
+				"          driverId = iif(isNull(driverId) || trim(toString(driverId)) == '' || trim(toString(driverId)) == '\\\\N', toInteger(null()), toInteger(trim(toString(driverId)))),",
+				"          points = iif(isNull(points) || trim(toString(points)) == '' || trim(toString(points)) == '\\\\N', toDecimal(null(),10,2), toDecimal(trim(toString(points)),10,2)),",
+				"          position = iif(isNull(position) || trim(toString(position)) == '' || trim(toString(position)) == '\\\\N', toInteger(null()), toInteger(trim(toString(position)))),",
+				"          positionText = iif(isNull(positionText) || trim(positionText) == '' || trim(positionText) == '\\\\N', toString(null()), trim(positionText)),",
+				"          wins = iif(isNull(wins) || trim(toString(wins)) == '' || trim(toString(wins)) == '\\\\N', toInteger(null()), toInteger(trim(toString(wins))))) ~> derivedColumn1",
+				"derivedColumn1 sink(allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     input(",
+				"          driver_standings_id as integer,",
+				"          race_id as integer,",
+				"          driver_id as integer,",
+				"          points as decimal(10,2),",
+				"          position as integer,",
+				"          position_text as string,",
+				"          wins as integer",
+				"     ),",
+				"     deletable:false,",
+				"     insertable:true,",
+				"     updateable:false,",
+				"     upsertable:false,",
+				"     format: 'table',",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true,",
+				"     errorHandlingOption: 'stopOnFirstError',",
+				"     mapColumn(",
+				"          driver_standings_id = driverStandingsId,",
+				"          race_id = raceId,",
+				"          driver_id = driverId,",
+				"          points,",
+				"          position,",
+				"          position_text = positionText,",
+				"          wins",
+				"     )) ~> sink1"
+			]
+		}
+	}
+}

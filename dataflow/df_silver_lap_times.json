@@ -1,0 +1,80 @@
+{
+	"name": "df_silver_lap_times",
+	"properties": {
+		"folder": {
+			"name": "Silver"
+		},
+		"type": "MappingDataFlow",
+		"typeProperties": {
+			"sources": [
+				{
+					"dataset": {
+						"referenceName": "dw_bronze_lap_times_sql",
+						"type": "DatasetReference"
+					},
+					"name": "source1"
+				}
+			],
+			"sinks": [
+				{
+					"dataset": {
+						"referenceName": "dw_silver_lap_times_sql",
+						"type": "DatasetReference"
+					},
+					"name": "sink1"
+				}
+			],
+			"transformations": [
+				{
+					"name": "derivedColumn1"
+				}
+			],
+			"scriptLines": [
+				"source(output(",
+				"          raceId as string,",
+				"          driverId as string,",
+				"          lap as string,",
+				"          position as string,",
+				"          time as string,",
+				"          milliseconds as string",
+				"     ),",
+				"     allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     isolationLevel: 'READ_UNCOMMITTED',",
+				"     format: 'table') ~> source1",
+				"source1 derive(raceId = toInteger(trim(toString(raceId))),",
+				"          driverId = toInteger(trim(toString(driverId))),",
+				"          lap = toInteger(trim(toString(lap))),",
+				"          position = toInteger(trim(toString(position))),",
+				"          time = iif(isNull(time) || trim(time) == '' || trim(time) == '\\\\N', toString(null()), trim(time)),",
+				"          milliseconds = toInteger(trim(toString(milliseconds)))) ~> derivedColumn1",
+				"derivedColumn1 sink(allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     input(",
+				"          race_id as integer,",
+				"          driver_id as integer,",
+				"          lap_number as integer,",
+				"          position as integer,",
+				"          lap_time_text as string,",
+				"          milliseconds as integer",
+				"     ),",
+				"     deletable:false,",
+				"     insertable:true,",
+				"     updateable:false,",
+				"     upsertable:false,",
+				"     format: 'table',",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true,",
+				"     errorHandlingOption: 'stopOnFirstError',",
+				"     mapColumn(",
+				"          race_id = raceId,",
+				"          driver_id = driverId,",
+				"          lap_number = lap,",
+				"          position,",
+				"          lap_time_text = time,",
+				"          milliseconds",
+				"     )) ~> sink1"
+			]
+		}
+	}
+}

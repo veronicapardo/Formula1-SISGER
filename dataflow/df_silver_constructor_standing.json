@@ -1,0 +1,92 @@
+{
+	"name": "df_silver_constructor_standing",
+	"properties": {
+		"folder": {
+			"name": "Silver"
+		},
+		"type": "MappingDataFlow",
+		"typeProperties": {
+			"sources": [
+				{
+					"dataset": {
+						"referenceName": "dw_bronze_constructor_standings_sql",
+						"type": "DatasetReference"
+					},
+					"name": "source1"
+				}
+			],
+			"sinks": [
+				{
+					"dataset": {
+						"referenceName": "dw_silver_constructor_standings_sql",
+						"type": "DatasetReference"
+					},
+					"name": "sink1"
+				}
+			],
+			"transformations": [
+				{
+					"name": "derivedColumn1"
+				}
+			],
+			"scriptLines": [
+				"source(output(",
+				"          constructorStandingsId as string,",
+				"          raceId as string,",
+				"          constructorId as string,",
+				"          points as string,",
+				"          position as string,",
+				"          positionText as string,",
+				"          wins as string",
+				"     ),",
+				"     allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     isolationLevel: 'READ_UNCOMMITTED',",
+				"     format: 'table') ~> source1",
+				"source1 derive(constructorStandingsId = toInteger(trim(constructorStandingsId)),",
+				"          raceId = iif(\r",
+				"    isNull(raceId) || trim(toString(raceId)) == '' || trim(toString(raceId)) == '\\\\N',\r",
+				"    toInteger(null()),\r",
+				"    toInteger(trim(toString(raceId)))\r",
+				"),",
+				"          constructorId = iif(\r",
+				"    isNull(constructorId) || trim(toString(constructorId)) == '' || trim(toString(constructorId)) == '\\\\N',\r",
+				"    toInteger(null()),\r",
+				"    toInteger(trim(toString(constructorId)))\r",
+				"),",
+				"          points = toDecimal(points, 10, 2),",
+				"          positionText = trim(positionText),",
+				"          position = toInteger(position),",
+				"          wins = toInteger(wins)) ~> derivedColumn1",
+				"derivedColumn1 sink(allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     input(",
+				"          constructor_standings_id as integer,",
+				"          race_id as integer,",
+				"          constructor_id as integer,",
+				"          points as decimal(10,2),",
+				"          position as integer,",
+				"          position_text as string,",
+				"          wins as integer",
+				"     ),",
+				"     deletable:false,",
+				"     insertable:true,",
+				"     updateable:false,",
+				"     upsertable:false,",
+				"     format: 'table',",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true,",
+				"     errorHandlingOption: 'stopOnFirstError',",
+				"     mapColumn(",
+				"          constructor_standings_id = constructorStandingsId,",
+				"          race_id = raceId,",
+				"          constructor_id = constructorId,",
+				"          points,",
+				"          position,",
+				"          position_text = positionText,",
+				"          wins",
+				"     )) ~> sink1"
+			]
+		}
+	}
+}

@@ -1,0 +1,84 @@
+{
+	"name": "df_silver_constructor_results",
+	"properties": {
+		"folder": {
+			"name": "Silver"
+		},
+		"type": "MappingDataFlow",
+		"typeProperties": {
+			"sources": [
+				{
+					"dataset": {
+						"referenceName": "dw_bronze_constructor_results_sql",
+						"type": "DatasetReference"
+					},
+					"name": "source1"
+				}
+			],
+			"sinks": [
+				{
+					"dataset": {
+						"referenceName": "dw_silver_construtor_results_sql",
+						"type": "DatasetReference"
+					},
+					"name": "sink1"
+				}
+			],
+			"transformations": [
+				{
+					"name": "derivedColumn1"
+				},
+				{
+					"name": "derivedColumn2"
+				}
+			],
+			"scriptLines": [
+				"source(output(",
+				"          constructorResultsId as string,",
+				"          raceId as string,",
+				"          constructorId as string,",
+				"          points as string,",
+				"          status as string",
+				"     ),",
+				"     allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     isolationLevel: 'READ_UNCOMMITTED',",
+				"     format: 'table') ~> source1",
+				"source1 derive(status = iif(\r",
+				"    isNull(status) || trim(status) == '' || trim(status) == '\\\\N',\r",
+				"    toString(null()),\r",
+				"    initCap(trim(status))\r",
+				")) ~> derivedColumn1",
+				"derivedColumn1 derive(constructorResultsId = iif(isNull(constructorResultsId) || trim(toString(constructorResultsId)) == '' || trim(toString(constructorResultsId)) == '\\\\N', toInteger(null()), toInteger(constructorResultsId)),",
+				"          raceId = iif(isNull(raceId) || trim(toString(raceId)) == ''\r",
+				"|| trim(toString(raceId)) == '\\\\N', toInteger(null()), toInteger(raceId)),",
+				"          constructorId = iif(isNull(constructorId) || trim(toString(constructorId)) == '' || trim(toString(constructorId)) == '\\\\N', toInteger(null()), toInteger(constructorId)),",
+				"          points = toDecimal(points, 10, 2)) ~> derivedColumn2",
+				"derivedColumn2 sink(allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     input(",
+				"          constructor_results_id as integer,",
+				"          race_id as integer,",
+				"          constructor_id as integer,",
+				"          points as decimal(10,2),",
+				"          status as string",
+				"     ),",
+				"     deletable:false,",
+				"     insertable:true,",
+				"     updateable:false,",
+				"     upsertable:false,",
+				"     format: 'table',",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true,",
+				"     errorHandlingOption: 'stopOnFirstError',",
+				"     mapColumn(",
+				"          constructor_results_id = constructorResultsId,",
+				"          race_id = raceId,",
+				"          constructor_id = constructorId,",
+				"          points,",
+				"          status",
+				"     )) ~> sink1"
+			]
+		}
+	}
+}

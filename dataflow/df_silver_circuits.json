@@ -15,8 +15,20 @@
 					"name": "bronzeCircuits"
 				}
 			],
-			"sinks": [],
-			"transformations": [],
+			"sinks": [
+				{
+					"dataset": {
+						"referenceName": "dw_silver_circuits_sql",
+						"type": "DatasetReference"
+					},
+					"name": "sink1"
+				}
+			],
+			"transformations": [
+				{
+					"name": "derivedColumn1"
+				}
+			],
 			"scriptLines": [
 				"source(output(",
 				"          circuitId as string,",
@@ -32,7 +44,48 @@
 				"     allowSchemaDrift: true,",
 				"     validateSchema: false,",
 				"     isolationLevel: 'READ_UNCOMMITTED',",
-				"     format: 'table') ~> bronzeCircuits"
+				"     format: 'table') ~> bronzeCircuits",
+				"bronzeCircuits derive(circuitId = toInteger(circuitId),",
+				"          circuitRef = iif(isNull(circuitRef) || trim(circuitRef) == '' || trim(circuitRef)== '\\\\N', toString(null()), initCap(trim(circuitRef))),",
+				"          name = iif(isNull(name) || trim(name) == '' || trim(name) == '\\\\N', toString(null()), initCap(trim(name))),",
+				"          location = iif(isNull(location) || trim(location) == '' || trim(location) == '\\\\N', toString(null()), initCap(trim(location))),",
+				"          country = iif(isNull(country) || trim(country) == '' || trim(country) == '\\\\N', toString(null()), initCap(trim(country))),",
+				"          lat = toDecimal(lat, 10, 6),",
+				"          lng = toDecimal(lng, 10, 6),",
+				"          alt = toInteger(alt),",
+				"          url = iif(isNull(url) || trim(url) == '' || trim(url) == '\\\\N', toString(null()), trim(url))) ~> derivedColumn1",
+				"derivedColumn1 sink(allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     input(",
+				"          circuit_id as integer,",
+				"          circuit_ref as string,",
+				"          circuit_name as string,",
+				"          location as string,",
+				"          country as string,",
+				"          latitude as decimal(10,6),",
+				"          longitude as decimal(10,6),",
+				"          altitude as integer,",
+				"          url as string",
+				"     ),",
+				"     deletable:false,",
+				"     insertable:true,",
+				"     updateable:false,",
+				"     upsertable:false,",
+				"     format: 'table',",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true,",
+				"     errorHandlingOption: 'stopOnFirstError',",
+				"     mapColumn(",
+				"          circuit_id = circuitId,",
+				"          circuit_ref = circuitRef,",
+				"          circuit_name = name,",
+				"          location,",
+				"          country,",
+				"          latitude = lat,",
+				"          longitude = lng,",
+				"          altitude = alt,",
+				"          url",
+				"     )) ~> sink1"
 			]
 		}
 	}

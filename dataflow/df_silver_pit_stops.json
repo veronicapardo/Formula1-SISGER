@@ -1,0 +1,86 @@
+{
+	"name": "df_silver_pit_stops",
+	"properties": {
+		"folder": {
+			"name": "Silver"
+		},
+		"type": "MappingDataFlow",
+		"typeProperties": {
+			"sources": [
+				{
+					"dataset": {
+						"referenceName": "dw_bronze_pit_stops_sql",
+						"type": "DatasetReference"
+					},
+					"name": "source1"
+				}
+			],
+			"sinks": [
+				{
+					"dataset": {
+						"referenceName": "dw_silver_pit_stops_sql",
+						"type": "DatasetReference"
+					},
+					"name": "sink1"
+				}
+			],
+			"transformations": [
+				{
+					"name": "derivedColumn1"
+				}
+			],
+			"scriptLines": [
+				"source(output(",
+				"          raceId as string,",
+				"          driverId as string,",
+				"          stop as string,",
+				"          lap as string,",
+				"          time as string,",
+				"          duration as string,",
+				"          milliseconds as string",
+				"     ),",
+				"     allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     isolationLevel: 'READ_UNCOMMITTED',",
+				"     format: 'table') ~> source1",
+				"source1 derive(raceId = toInteger(trim(toString(raceId))),",
+				"          driverId = toInteger(trim(toString(driverId))),",
+				"          stop = toInteger(trim(toString(stop))),",
+				"          lap = toInteger(trim(toString(lap))),",
+				"          time = iif(isNull(time) || trim(time) == '' \r",
+				"|| trim(time) == '\\\\N', toTimestamp(null()), toTimestamp(concat('1970-01-01 ', \r",
+				"trim(time)), 'yyyy-MM-dd HH:mm:ss')),",
+				"          duration = iif(isNull(duration) || trim(duration) == '' || trim(duration) == '\\\\N', toString(null()), trim(duration)),",
+				"          milliseconds = iif(isNull(milliseconds) || trim(toString(milliseconds)) == '' || trim(toString(milliseconds)) == '\\\\N', toInteger(null()), toInteger(trim(toString(milliseconds))))) ~> derivedColumn1",
+				"derivedColumn1 sink(allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     input(",
+				"          race_id as integer,",
+				"          driver_id as integer,",
+				"          stop_number as integer,",
+				"          lap_number as integer,",
+				"          stop_time as timestamp,",
+				"          duration_text as string,",
+				"          duration_ms as integer",
+				"     ),",
+				"     deletable:false,",
+				"     insertable:true,",
+				"     updateable:false,",
+				"     upsertable:false,",
+				"     format: 'table',",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true,",
+				"     errorHandlingOption: 'stopOnFirstError',",
+				"     mapColumn(",
+				"          race_id = raceId,",
+				"          driver_id = driverId,",
+				"          stop_number = stop,",
+				"          lap_number = lap,",
+				"          stop_time = time,",
+				"          duration_text = duration,",
+				"          duration_ms = milliseconds",
+				"     )) ~> sink1"
+			]
+		}
+	}
+}
