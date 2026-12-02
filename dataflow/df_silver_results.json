@@ -6,11 +6,141 @@
 		},
 		"type": "MappingDataFlow",
 		"typeProperties": {
-			"sources": [],
-			"sinks": [],
-			"transformations": [],
+			"sources": [
+				{
+					"dataset": {
+						"referenceName": "dw_bronze_results_sql",
+						"type": "DatasetReference"
+					},
+					"name": "source1"
+				}
+			],
+			"sinks": [
+				{
+					"dataset": {
+						"referenceName": "dw_silver_results_sql",
+						"type": "DatasetReference"
+					},
+					"name": "sink1"
+				}
+			],
+			"transformations": [
+				{
+					"name": "obligados"
+				},
+				{
+					"name": "derivedColumn1"
+				},
+				{
+					"name": "derivedColumn2"
+				},
+				{
+					"name": "derivedColumn3"
+				},
+				{
+					"name": "derivedColumn4"
+				},
+				{
+					"name": "split1"
+				}
+			],
 			"scriptLines": [
-				""
+				"source(output(",
+				"          resultId as string,",
+				"          raceId as string,",
+				"          driverId as string,",
+				"          constructorId as string,",
+				"          number as string,",
+				"          grid as string,",
+				"          position as string,",
+				"          positionText as string,",
+				"          positionOrder as string,",
+				"          points as string,",
+				"          laps as string,",
+				"          time as string,",
+				"          milliseconds as string,",
+				"          fastestLap as string,",
+				"          rank as string,",
+				"          fastestLapTime as string,",
+				"          fastestLapSpeed as string,",
+				"          statusId as string",
+				"     ),",
+				"     allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     isolationLevel: 'READ_UNCOMMITTED',",
+				"     format: 'table') ~> source1",
+				"source1 derive(resultId = iif(isNull(resultId) || trim(toString(resultId)) == '' || trim(toString(resultId)) == '\\\\N', toInteger(null()), toInteger(trim(toString(resultId)))),",
+				"          raceId = iif(isNull(raceId) || trim(toString(raceId)) == '' || trim(toString(raceId)) == '\\\\N', toInteger(null()), toInteger(trim(toString(raceId)))),",
+				"          driverId = iif(isNull(driverId) || trim(toString(driverId)) == '' || trim(toString(driverId)) == '\\\\N', toInteger(null()), toInteger(trim(toString(driverId)))),",
+				"          constructorId = iif(isNull(constructorId) || trim(toString(constructorId)) == '' || trim(toString(constructorId)) == '\\\\N', toInteger(null()), toInteger(trim(toString(constructorId))))) ~> obligados",
+				"obligados derive(grid = iif(isNull(grid) || trim(toString(grid)) == '' || trim(toString(grid)) == '\\\\N', toInteger(null()), toInteger(trim(toString(grid)))),",
+				"          position = iif(isNull(position) || trim(toString(position)) == '' || trim(toString(position)) == '\\\\N', toInteger(null()), toInteger(trim(toString(position)))),",
+				"          positionOrder = iif(isNull(positionOrder) || trim(toString(positionOrder)) == '' \r",
+				"|| trim(toString(positionOrder)) == '\\\\N', toInteger(null()), toInteger(trim(toString(positionOrder)))),",
+				"          laps = iif(isNull(laps) || trim(toString(laps)) == '' || trim(toString(laps)) == '\\\\N', toInteger(null()), toInteger(trim(toString(laps)))),",
+				"          fastestLap = iif(isNull(fastestLap) || trim(toString(fastestLap)) == '' || trim(toString(fastestLap)) == '\\\\N', toInteger(null()), toInteger(trim(toString(fastestLap)))),",
+				"          rank = iif(isNull(rank) || trim(toString(rank)) == '' || trim(toString(rank)) == '\\\\N', toInteger(null()), toInteger(trim(toString(rank)))),",
+				"          statusId = iif(isNull(statusId) || trim(toString(statusId)) == '' || trim(toString(statusId)) == '\\\\N', toInteger(null()), toInteger(trim(toString(statusId))))) ~> derivedColumn1",
+				"derivedColumn1 derive(points = iif(isNull(points) || trim(toString(points)) == '' || trim(toString(points)) == '\\\\N', \r",
+				"toDecimal(null(),10,2), toDecimal(trim(toString(points)),10,2))) ~> derivedColumn2",
+				"derivedColumn2 derive(time = iif(isNull(time) || trim(toString(time)) == '' || trim(toString(time)) == '\\\\N', toString(null()), trim(toString(time))),",
+				"          milliseconds = iif(isNull(milliseconds) || trim(toString(milliseconds)) == '' || trim(toString(milliseconds)) == '\\\\N', toLong(null()), toLong(trim(toString(milliseconds))))) ~> derivedColumn3",
+				"derivedColumn3 derive(fastestLapTime = iif(isNull(fastestLapTime) || trim(toString(fastestLapTime)) == '' || trim(toString(fastestLapTime)) == '\\\\N', toString(null()), trim(toString(fastestLapTime))),",
+				"          fastestLapSpeed = iif(isNull(fastestLapSpeed) || trim(toString(fastestLapSpeed)) == '' || trim(toString(fastestLapSpeed)) == '\\\\N', toDecimal(null(),10,3), toDecimal(trim(toString(fastestLapSpeed)),10,3)),",
+				"          number = iif(isNull(number) || trim(toString(number)) == '' || trim(toString(number)) == '\\\\N', toString(null()), trim(toString(number))),",
+				"          positionText = iif(isNull(number) || trim(toString(number)) == '' || trim(toString(number)) == '\\\\N', toString(null()), trim(toString(number)))) ~> derivedColumn4",
+				"derivedColumn4 split(!isNull(resultId) && !isNull(raceId) && !isNull(driverId) && !isNull(constructorId),",
+				"     disjoint: false) ~> split1@(validos, rechazados)",
+				"split1@validos sink(allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     input(",
+				"          result_id as integer,",
+				"          race_id as integer,",
+				"          driver_id as integer,",
+				"          constructor_id as integer,",
+				"          car_number as string,",
+				"          grid_position as integer,",
+				"          final_position as integer,",
+				"          position_text as string,",
+				"          position_order as integer,",
+				"          points as decimal(10,2),",
+				"          laps_completed as integer,",
+				"          race_time_text as string,",
+				"          race_time_ms as long,",
+				"          fastest_lap_number as integer,",
+				"          fastest_lap_rank as integer,",
+				"          fastest_lap_time as string,",
+				"          fastest_lap_speed as decimal(10,3),",
+				"          status_id as integer",
+				"     ),",
+				"     deletable:false,",
+				"     insertable:true,",
+				"     updateable:false,",
+				"     upsertable:false,",
+				"     format: 'table',",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true,",
+				"     errorHandlingOption: 'stopOnFirstError',",
+				"     mapColumn(",
+				"          result_id = resultId,",
+				"          race_id = raceId,",
+				"          driver_id = driverId,",
+				"          constructor_id = constructorId,",
+				"          car_number = number,",
+				"          grid_position = grid,",
+				"          final_position = position,",
+				"          position_text = positionText,",
+				"          position_order = positionOrder,",
+				"          points,",
+				"          laps_completed = laps,",
+				"          race_time_text = time,",
+				"          race_time_ms = milliseconds,",
+				"          fastest_lap_number = fastestLap,",
+				"          fastest_lap_rank = rank,",
+				"          fastest_lap_time = fastestLapTime,",
+				"          fastest_lap_speed = fastestLapSpeed,",
+				"          status_id = statusId",
+				"     )) ~> sink1"
 			]
 		}
 	}
