@@ -27,6 +27,9 @@
 			"transformations": [
 				{
 					"name": "derivedColumn1"
+				},
+				{
+					"name": "aggregate1"
 				}
 			],
 			"scriptLines": [
@@ -45,7 +48,7 @@
 				"     validateSchema: false,",
 				"     isolationLevel: 'READ_UNCOMMITTED',",
 				"     format: 'table') ~> source1",
-				"source1 derive(driverId = toInteger(trim(toString(driverId))),",
+				"aggregate1 derive(driverId = toInteger(trim(toString(driverId))),",
 				"          driverRef = iif(isNull(driverRef) || trim(driverRef) == '' || trim(driverRef) == '\\\\N', toString(null()), lower(trim(driverRef))),",
 				"          number = iif(isNull(number) || trim(toString(number)) == '' || trim(toString(number)) == '\\\\N', toInteger(null()), toInteger(trim(toString(number)))),",
 				"          code = iif(isNull(code) || trim(code) == '' || trim(code) == '\\\\N', toString(null()), upper(trim(code))),",
@@ -54,6 +57,15 @@
 				"          dob = iif(isNull(dob) || trim(dob) == '' || trim(dob) == '\\\\N', toDate(null()), toDate(trim(dob), 'yyyy-MM-dd')),",
 				"          nationality = iif(isNull(nationality) || trim(nationality) == '' || trim(nationality) == '\\\\N', toString(null()), initCap(trim(nationality))),",
 				"          url = iif(isNull(url) || trim(url) == '' || trim(url) == '\\\\N', toString(null()), trim(url))) ~> derivedColumn1",
+				"source1 aggregate(groupBy(driverId),",
+				"     driverRef = first(driverRef),",
+				"          number = first(number),",
+				"          code = first(code),",
+				"          forename = first(forename),",
+				"          surname = first(surname),",
+				"          nationality = first(nationality),",
+				"          dob = first(dob),",
+				"          url = first(url)) ~> aggregate1",
 				"derivedColumn1 sink(allowSchemaDrift: true,",
 				"     validateSchema: false,",
 				"     input(",

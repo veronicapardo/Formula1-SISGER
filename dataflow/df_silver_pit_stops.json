@@ -27,6 +27,9 @@
 			"transformations": [
 				{
 					"name": "derivedColumn1"
+				},
+				{
+					"name": "aggregate1"
 				}
 			],
 			"scriptLines": [
@@ -43,7 +46,7 @@
 				"     validateSchema: false,",
 				"     isolationLevel: 'READ_UNCOMMITTED',",
 				"     format: 'table') ~> source1",
-				"source1 derive(raceId = toInteger(trim(toString(raceId))),",
+				"aggregate1 derive(raceId = toInteger(trim(toString(raceId))),",
 				"          driverId = toInteger(trim(toString(driverId))),",
 				"          stop = toInteger(trim(toString(stop))),",
 				"          lap = toInteger(trim(toString(lap))),",
@@ -52,6 +55,13 @@
 				"trim(time)), 'yyyy-MM-dd HH:mm:ss')),",
 				"          duration = iif(isNull(duration) || trim(duration) == '' || trim(duration) == '\\\\N', toString(null()), trim(duration)),",
 				"          milliseconds = iif(isNull(milliseconds) || trim(toString(milliseconds)) == '' || trim(toString(milliseconds)) == '\\\\N', toInteger(null()), toInteger(trim(toString(milliseconds))))) ~> derivedColumn1",
+				"source1 aggregate(groupBy(raceId,",
+				"          driverId,",
+				"          stop),",
+				"     lap = first(lap),",
+				"          time = first(time),",
+				"          duration = first(duration),",
+				"          milliseconds = first(milliseconds)) ~> aggregate1",
 				"derivedColumn1 sink(allowSchemaDrift: true,",
 				"     validateSchema: false,",
 				"     input(",
