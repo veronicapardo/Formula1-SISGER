@@ -30,6 +30,9 @@
 				},
 				{
 					"name": "split1"
+				},
+				{
+					"name": "alterRow1"
 				}
 			],
 			"scriptLines": [
@@ -79,7 +82,11 @@
 				"        )\r",
 				"    )\r",
 				"),",
-				"          time = iif(isNull(time) || trim(time) == '' || trim(time) == '\\\\N', toString(null()), trim(time)),",
+				"          time = iif(\r",
+				"    isNull(time) || trim(time) == '' || trim(time) == '\\\\N',\r",
+				"    toTimestamp(null()),\r",
+				"    toTimestamp(concat('1970-01-01 ', trim(time)), 'yyyy-MM-dd HH:mm:ss')\r",
+				"),",
 				"          url = iif(isNull(url) || trim(url) == '' || trim(url) == '\\\\N', toString(null()), trim(url)),",
 				"          fp1_date = iif(isNull(fp1_date) || trim(fp1_date) == '' || trim(fp1_date) == '\\\\N', toDate(null()), toDate(trim(fp1_date), 'yyyy-MM-dd')),",
 				"          fp1_time = iif(\r",
@@ -113,7 +120,8 @@
 				")) ~> derivedColumn1",
 				"derivedColumn1 split(!isNull(raceId) && !isNull(year) && !isNull(round) && !isNull(circuitId),",
 				"     disjoint: false) ~> split1@(racesValidas, racesRechazados)",
-				"split1@racesValidas sink(allowSchemaDrift: true,",
+				"split1@racesValidas alterRow(updateIf(!isNull(raceId))) ~> alterRow1",
+				"alterRow1 sink(allowSchemaDrift: true,",
 				"     validateSchema: false,",
 				"     input(",
 				"          race_id as integer,",
