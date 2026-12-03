@@ -97,6 +97,12 @@
 				},
 				{
 					"name": "derivedColumn1"
+				},
+				{
+					"name": "derivedColumn2"
+				},
+				{
+					"name": "derivedColumn3"
 				}
 			],
 			"scriptLines": [
@@ -238,12 +244,12 @@
 				"     matchType:'exact',",
 				"     ignoreSpaces: false,",
 				"     broadcast: 'auto')~> join2",
-				"join2, dimDate join(silverRaces@race_date == full_date,",
+				"derivedColumn2, dimDate join(silverRaces@race_date == full_date,",
 				"     joinType:'left',",
 				"     matchType:'exact',",
 				"     ignoreSpaces: false,",
 				"     broadcast: 'auto')~> join3",
-				"join3, dimDriver join(silverResults@driver_id == dimDriver@driver_id,",
+				"derivedColumn3, dimDriver join(silverResults@driver_id == dimDriver@driver_id,",
 				"     joinType:'left',",
 				"     matchType:'exact',",
 				"     ignoreSpaces: false,",
@@ -270,6 +276,8 @@
 				"          is_dnf = iif(status_description == 'Finished' || startsWith(status_description, '+'), 0, 1),",
 				"          positions_gained = grid_position - position_order,",
 				"          driver_age_at_race = toDecimal((dob - silverRaces@race_date) / -1) / 365.25) ~> derivedColumn1",
+				"join2 derive(race_sk = iif(isNull(race_sk), toInteger(0), race_sk)) ~> derivedColumn2",
+				"join3 derive(date_sk = iif(isNull(date_sk), toInteger(0), date_sk)) ~> derivedColumn3",
 				"derivedColumn1 sink(allowSchemaDrift: true,",
 				"     validateSchema: false,",
 				"     input(",

@@ -61,7 +61,7 @@
 						"referenceName": "dw_silver_races_sql",
 						"type": "DatasetReference"
 					},
-					"name": "racesSIlver"
+					"name": "silverRaces"
 				}
 			],
 			"sinks": [
@@ -75,13 +75,25 @@
 			],
 			"transformations": [
 				{
+					"name": "selectConstructor"
+				},
+				{
+					"name": "selectresultSILVER"
+				},
+				{
 					"name": "join1"
 				},
 				{
 					"name": "join2"
 				},
 				{
+					"name": "selectRaceS"
+				},
+				{
 					"name": "join3"
+				},
+				{
+					"name": "join4"
 				},
 				{
 					"name": "join5"
@@ -91,9 +103,6 @@
 				},
 				{
 					"name": "join7"
-				},
-				{
-					"name": "join8"
 				},
 				{
 					"name": "derivedColumn1"
@@ -232,45 +241,68 @@
 				"     allowSchemaDrift: true,",
 				"     validateSchema: false,",
 				"     isolationLevel: 'READ_UNCOMMITTED',",
-				"     format: 'table') ~> racesSIlver",
-				"pitStop, race join(pitStop@race_id == race@race_id,",
+				"     format: 'table') ~> silverRaces",
+				"constructor select(mapColumn(",
+				"          constructor_sk,",
+				"          constructor_id__dim = constructor_id,",
+				"          constructor_ref,",
+				"          constructor_name,",
+				"          nationality",
+				"     ),",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true) ~> selectConstructor",
+				"silverResult select(mapColumn(",
+				"          race_id_result = race_id,",
+				"          driver_id_result = driver_id,",
+				"          constructor_id_result = constructor_id",
+				"     ),",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true) ~> selectresultSILVER",
+				"pitStop, selectresultSILVER join(race_id == race_id_result",
+				"     && driver_id == driver_id_result,",
 				"     joinType:'left',",
 				"     matchType:'exact',",
 				"     ignoreSpaces: false,",
 				"     broadcast: 'auto')~> join1",
-				"join1, date join(race_date == full_date,",
+				"join1, selectRaceS join(race_id == race_id_RaceS,",
 				"     joinType:'left',",
 				"     matchType:'exact',",
 				"     ignoreSpaces: false,",
 				"     broadcast: 'auto')~> join2",
-				"join2, driver join(pitStop@driver_id == driver@driver_id,",
+				"silverRaces select(mapColumn(",
+				"          race_id_RaceS = race_id,",
+				"          circuit_id_RaceS = circuit_id,",
+				"          race_date_RaceS = race_date",
+				"     ),",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true) ~> selectRaceS",
+				"join2, race join(pitStop@race_id == race@race_id,",
 				"     joinType:'left',",
 				"     matchType:'exact',",
 				"     ignoreSpaces: false,",
 				"     broadcast: 'auto')~> join3",
-				"join3, silverResult join(pitStop@race_id == silverResult@race_id",
-				"     && pitStop@driver_id == silverResult@driver_id,",
+				"join3, date join(race_date == full_date,",
+				"     joinType:'left',",
+				"     matchType:'exact',",
+				"     ignoreSpaces: false,",
+				"     broadcast: 'auto')~> join4",
+				"join4, driver join(pitStop@driver_id == driver@driver_id,",
 				"     joinType:'left',",
 				"     matchType:'exact',",
 				"     ignoreSpaces: false,",
 				"     broadcast: 'auto')~> join5",
-				"join5, constructor join(silverResult@constructor_id == constructor@constructor_id,",
+				"join5, constructor join(constructor_id_result == constructor_id,",
 				"     joinType:'left',",
 				"     matchType:'exact',",
 				"     ignoreSpaces: false,",
 				"     broadcast: 'auto')~> join6",
-				"derivedColumn2, racesSIlver join(pitStop@race_id == racesSIlver@race_id,",
+				"derivedColumn2, circuit join(circuit_id_RaceS == circuit_id,",
 				"     joinType:'left',",
 				"     matchType:'exact',",
 				"     ignoreSpaces: false,",
 				"     broadcast: 'auto')~> join7",
-				"join7, circuit join(racesSIlver@circuit_id == circuit@circuit_id,",
-				"     joinType:'left',",
-				"     matchType:'exact',",
-				"     ignoreSpaces: false,",
-				"     broadcast: 'auto')~> join8",
-				"join8 derive(duration_sec = toDecimal(duration_ms) / 1000) ~> derivedColumn1",
-				"join6 derive(constructor_sk_final = iif(isNull(constructor_sk), 0, constructor_sk)) ~> derivedColumn2",
+				"join7 derive(duration_sec = toDecimal(duration_ms) / 1000) ~> derivedColumn1",
+				"join6 derive(constructor_sk = iif(isNull(constructor_sk), toInteger(0), constructor_sk)) ~> derivedColumn2",
 				"derivedColumn1 sink(allowSchemaDrift: true,",
 				"     validateSchema: false,",
 				"     input(",
@@ -298,7 +330,7 @@
 				"          race_sk,",
 				"          date_sk,",
 				"          driver_sk,",
-				"          constructor_sk = constructor_sk_final,",
+				"          constructor_sk,",
 				"          circuit_sk,",
 				"          stop_number,",
 				"          lap_number,",
