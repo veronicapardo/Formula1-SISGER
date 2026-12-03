@@ -103,6 +103,15 @@
 				},
 				{
 					"name": "derivedColumn3"
+				},
+				{
+					"name": "derivedColumn4"
+				},
+				{
+					"name": "derivedColumn5"
+				},
+				{
+					"name": "derivedColumn6"
 				}
 			],
 			"scriptLines": [
@@ -254,17 +263,17 @@
 				"     matchType:'exact',",
 				"     ignoreSpaces: false,",
 				"     broadcast: 'auto')~> join4",
-				"join4, dimConstructor join(silverResults@constructor_id == dimConstructor@constructor_id,",
+				"derivedColumn6, dimConstructor join(silverResults@constructor_id == dimConstructor@constructor_id,",
 				"     joinType:'left',",
 				"     matchType:'exact',",
 				"     ignoreSpaces: false,",
 				"     broadcast: 'auto')~> join5",
-				"join5, dimCircuits join(silverRaces@circuit_id == dimCircuits@circuit_id,",
+				"derivedColumn5, dimCircuits join(silverRaces@circuit_id == dimCircuits@circuit_id,",
 				"     joinType:'left',",
 				"     matchType:'exact',",
 				"     ignoreSpaces: false,",
 				"     broadcast: 'auto')~> join6",
-				"join6, dimStatus join(silverResults@status_id == dimStatus@status_id,",
+				"derivedColumn4, dimStatus join(silverResults@status_id == dimStatus@status_id,",
 				"     joinType:'left',",
 				"     matchType:'exact',",
 				"     ignoreSpaces: false,",
@@ -278,6 +287,9 @@
 				"          driver_age_at_race = toDecimal((dob - silverRaces@race_date) / -1) / 365.25) ~> derivedColumn1",
 				"join2 derive(race_sk = iif(isNull(race_sk), toInteger(0), race_sk)) ~> derivedColumn2",
 				"join3 derive(date_sk = iif(isNull(date_sk), toInteger(0), date_sk)) ~> derivedColumn3",
+				"join6 derive(circuit_sk = iif(isNull(circuit_sk), toInteger(0), circuit_sk)) ~> derivedColumn4",
+				"join5 derive(constructor_sk = iif(isNull(constructor_sk), toInteger(0), constructor_sk)) ~> derivedColumn5",
+				"join4 derive(driver_sk = iif(isNull(driver_sk), toInteger(0), driver_sk)) ~> derivedColumn6",
 				"derivedColumn1 sink(allowSchemaDrift: true,",
 				"     validateSchema: false,",
 				"     input(",
