@@ -97,6 +97,9 @@
 				},
 				{
 					"name": "derivedColumn1"
+				},
+				{
+					"name": "derivedColumn2"
 				}
 			],
 			"scriptLines": [
@@ -256,7 +259,7 @@
 				"     matchType:'exact',",
 				"     ignoreSpaces: false,",
 				"     broadcast: 'auto')~> join6",
-				"join6, racesSIlver join(pitStop@race_id == racesSIlver@race_id,",
+				"derivedColumn2, racesSIlver join(pitStop@race_id == racesSIlver@race_id,",
 				"     joinType:'left',",
 				"     matchType:'exact',",
 				"     ignoreSpaces: false,",
@@ -267,6 +270,7 @@
 				"     ignoreSpaces: false,",
 				"     broadcast: 'auto')~> join8",
 				"join8 derive(duration_sec = toDecimal(duration_ms) / 1000) ~> derivedColumn1",
+				"join6 derive(constructor_sk_final = iif(isNull(constructor_sk), 0, constructor_sk)) ~> derivedColumn2",
 				"derivedColumn1 sink(allowSchemaDrift: true,",
 				"     validateSchema: false,",
 				"     input(",
@@ -294,7 +298,7 @@
 				"          race_sk,",
 				"          date_sk,",
 				"          driver_sk,",
-				"          constructor_sk,",
+				"          constructor_sk = constructor_sk_final,",
 				"          circuit_sk,",
 				"          stop_number,",
 				"          lap_number,",
