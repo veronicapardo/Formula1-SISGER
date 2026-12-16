@@ -30,6 +30,9 @@
 				},
 				{
 					"name": "aggregate1"
+				},
+				{
+					"name": "derivedColumn2"
 				}
 			],
 			"scriptLines": [
@@ -54,7 +57,17 @@
 				"          code = iif(isNull(code) || trim(code) == '' || trim(code) == '\\\\N', toString(null()), upper(trim(code))),",
 				"          forename = iif(isNull(forename) || trim(forename) == '' || trim(forename) == '\\\\N', toString(null()), initCap(trim(forename))),",
 				"          surname = iif(isNull(surname) || trim(surname) == '' || trim(surname) == '\\\\N', toString(null()), initCap(trim(surname))),",
-				"          dob = iif(isNull(dob) || trim(dob) == '' || trim(dob) == '\\\\N', toDate(null()), toDate(trim(dob), 'yyyy-MM-dd')),",
+				"          dob = iif(\r",
+				"  isNull(dob) || trim(dob) == '' || trim(dob) == '\\\\N',\r",
+				"  toDate(null()),\r",
+				"  coalesce(\r",
+				"    toDate(trim(dob), 'yyyy-MM-dd'),\r",
+				"    toDate(trim(dob), 'yyyy/MM/dd'),\r",
+				"    toDate(trim(dob), 'dd/MM/yyyy'),\r",
+				"    toDate(trim(dob), 'MM-dd-yyyy'),\r",
+				"    toDate(trim(dob), 'dd-MMM-yyyy')\r",
+				"  )\r",
+				"),",
 				"          nationality = iif(isNull(nationality) || trim(nationality) == '' || trim(nationality) == '\\\\N', toString(null()), initCap(trim(nationality))),",
 				"          url = iif(isNull(url) || trim(url) == '' || trim(url) == '\\\\N', toString(null()), trim(url))) ~> derivedColumn1",
 				"source1 aggregate(groupBy(driverId),",
@@ -66,7 +79,8 @@
 				"          nationality = first(nationality),",
 				"          dob = first(dob),",
 				"          url = first(url)) ~> aggregate1",
-				"derivedColumn1 sink(allowSchemaDrift: true,",
+				"derivedColumn1 derive(full_name = trim(concat(forename, ' ', surname))) ~> derivedColumn2",
+				"derivedColumn2 sink(allowSchemaDrift: true,",
 				"     validateSchema: false,",
 				"     input(",
 				"          driver_id as integer,",
