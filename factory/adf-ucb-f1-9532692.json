@@ -10,7 +10,7 @@
 	"location": "spaincentral",
 	"identity": {
 		"type": "SystemAssigned",
-		"principalId": "50cdaf45-142e-4916-820d-9eb5d9d98e84",
+		"principalId": "2fef846d-9077-4b8d-b757-a2dab2f43d44",
 		"tenantId": "cc28633f-12b8-46cb-bc15-951dae239b4d"
 	}
 }
