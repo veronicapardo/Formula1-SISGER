@@ -1004,7 +1004,7 @@
 			]
 		},
 		{
-			"name": "[concat(parameters('factoryName'), '/dw_bronze_circuits_sql')]",
+			"name": "[concat(parameters('factoryName'), '/dim_gold_circuits')]",
 			"type": "Microsoft.DataFactory/factories/datasets",
 			"apiVersion": "2018-06-01",
 			"properties": {
@@ -1013,51 +1013,58 @@
 					"type": "LinkedServiceReference"
 				},
 				"folder": {
-					"name": "Bronze/sql"
+					"name": "Gold"
 				},
 				"annotations": [],
 				"type": "AzureSqlTable",
 				"schema": [
 					{
-						"name": "circuitId",
-						"type": "nvarchar"
+						"name": "circuit_sk",
+						"type": "int",
+						"precision": 10
 					},
 					{
-						"name": "circuitRef",
-						"type": "nvarchar"
+						"name": "circuit_id",
+						"type": "int",
+						"precision": 10
 					},
 					{
-						"name": "name",
-						"type": "nvarchar"
+						"name": "circuit_ref",
+						"type": "varchar"
+					},
+					{
+						"name": "circuit_name",
+						"type": "varchar"
 					},
 					{
 						"name": "location",
-						"type": "nvarchar"
+						"type": "varchar"
 					},
 					{
 						"name": "country",
-						"type": "nvarchar"
+						"type": "varchar"
 					},
 					{
-						"name": "lat",
-						"type": "nvarchar"
+						"name": "latitude",
+						"type": "decimal",
+						"precision": 9,
+						"scale": 6
 					},
 					{
-						"name": "lng",
-						"type": "nvarchar"
+						"name": "longitude",
+						"type": "decimal",
+						"precision": 9,
+						"scale": 6
 					},
 					{
-						"name": "alt",
-						"type": "nvarchar"
-					},
-					{
-						"name": "url",
-						"type": "nvarchar"
+						"name": "altitude_m",
+						"type": "int",
+						"precision": 10
 					}
 				],
 				"typeProperties": {
-					"schema": "bronze",
-					"table": "circuits"
+					"schema": "gold",
+					"table": "dim_circuit"
 				}
 			},
 			"dependsOn": [
@@ -1065,7 +1072,7 @@
 			]
 		},
 		{
-			"name": "[concat(parameters('factoryName'), '/dw_bronze_constructor_results_sql')]",
+			"name": "[concat(parameters('factoryName'), '/dim_gold_constructor')]",
 			"type": "Microsoft.DataFactory/factories/datasets",
 			"apiVersion": "2018-06-01",
 			"properties": {
@@ -1074,133 +1081,166 @@
 					"type": "LinkedServiceReference"
 				},
 				"folder": {
-					"name": "Bronze/sql"
+					"name": "Gold"
 				},
 				"annotations": [],
 				"type": "AzureSqlTable",
 				"schema": [
 					{
-						"name": "constructorResultsId",
-						"type": "nvarchar"
+						"name": "constructor_sk",
+						"type": "int",
+						"precision": 10
 					},
 					{
-						"name": "raceId",
-						"type": "nvarchar"
+						"name": "constructor_id",
+						"type": "int",
+						"precision": 10
 					},
 					{
-						"name": "constructorId",
-						"type": "nvarchar"
+						"name": "constructor_ref",
+						"type": "varchar"
 					},
 					{
-						"name": "points",
-						"type": "nvarchar"
-					},
-					{
-						"name": "status",
-						"type": "nvarchar"
-					}
-				],
-				"typeProperties": {
-					"schema": "bronze",
-					"table": "constructor_results"
-				}
-			},
-			"dependsOn": [
-				"[concat(variables('factoryId'), '/linkedServices/sql_dw_formula1')]"
-			]
-		},
-		{
-			"name": "[concat(parameters('factoryName'), '/dw_bronze_constructor_standings_sql')]",
-			"type": "Microsoft.DataFactory/factories/datasets",
-			"apiVersion": "2018-06-01",
-			"properties": {
-				"linkedServiceName": {
-					"referenceName": "sql_dw_formula1",
-					"type": "LinkedServiceReference"
-				},
-				"folder": {
-					"name": "Bronze/sql"
-				},
-				"annotations": [],
-				"type": "AzureSqlTable",
-				"schema": [
-					{
-						"name": "constructorStandingsId",
-						"type": "nvarchar"
-					},
-					{
-						"name": "raceId",
-						"type": "nvarchar"
-					},
-					{
-						"name": "constructorId",
-						"type": "nvarchar"
-					},
-					{
-						"name": "points",
-						"type": "nvarchar"
-					},
-					{
-						"name": "position",
-						"type": "nvarchar"
-					},
-					{
-						"name": "positionText",
-						"type": "nvarchar"
-					},
-					{
-						"name": "wins",
-						"type": "nvarchar"
-					}
-				],
-				"typeProperties": {
-					"schema": "bronze",
-					"table": "constructor_standings"
-				}
-			},
-			"dependsOn": [
-				"[concat(variables('factoryId'), '/linkedServices/sql_dw_formula1')]"
-			]
-		},
-		{
-			"name": "[concat(parameters('factoryName'), '/dw_bronze_constructors_sql')]",
-			"type": "Microsoft.DataFactory/factories/datasets",
-			"apiVersion": "2018-06-01",
-			"properties": {
-				"linkedServiceName": {
-					"referenceName": "sql_dw_formula1",
-					"type": "LinkedServiceReference"
-				},
-				"folder": {
-					"name": "Bronze/sql"
-				},
-				"annotations": [],
-				"type": "AzureSqlTable",
-				"schema": [
-					{
-						"name": "constructorId",
-						"type": "nvarchar"
-					},
-					{
-						"name": "constructorRef",
-						"type": "nvarchar"
-					},
-					{
-						"name": "name",
-						"type": "nvarchar"
+						"name": "constructor_name",
+						"type": "varchar"
 					},
 					{
 						"name": "nationality",
-						"type": "nvarchar"
-					},
-					{
-						"name": "url",
-						"type": "nvarchar"
+						"type": "varchar"
 					}
 				],
 				"typeProperties": {
-					"schema": "bronze",
-					"table": "constructors"
+					"schema": "gold",
+					"table": "dim_constructor"
+				}
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/linkedServices/sql_dw_formula1')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/dim_gold_date')]",
+			"type": "Microsoft.DataFactory/factories/datasets",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"linkedServiceName": {
+					"referenceName": "sql_dw_formula1",
+					"type": "LinkedServiceReference"
+				},
+				"folder": {
+					"name": "Gold"
+				},
+				"annotations": [],
+				"type": "AzureSqlTable",
+				"schema": [
+					{
+						"name": "date_sk",
+						"type": "int",
+						"precision": 10
+					},
+					{
+						"name": "full_date",
+						"type": "date"
+					},
+					{
+						"name": "year",
+						"type": "smallint",
+						"precision": 5
+					},
+					{
+						"name": "decade",
+						"type": "varchar"
+					},
+					{
+						"name": "quarter",
+						"type": "tinyint",
+						"precision": 3
+					},
+					{
+						"name": "month",
+						"type": "tinyint",
+						"precision": 3
+					},
+					{
+						"name": "month_name",
+						"type": "varchar"
+					},
+					{
+						"name": "day_of_week",
+						"type": "varchar"
+					}
+				],
+				"typeProperties": {
+					"schema": "gold",
+					"table": "dim_date"
+				}
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/linkedServices/sql_dw_formula1')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/dim_gold_driver')]",
+			"type": "Microsoft.DataFactory/factories/datasets",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"linkedServiceName": {
+					"referenceName": "sql_dw_formula1",
+					"type": "LinkedServiceReference"
+				},
+				"folder": {
+					"name": "Gold"
+				},
+				"annotations": [],
+				"type": "AzureSqlTable",
+				"schema": [
+					{
+						"name": "driver_sk",
+						"type": "int",
+						"precision": 10
+					},
+					{
+						"name": "driver_id",
+						"type": "int",
+						"precision": 10
+					},
+					{
+						"name": "driver_ref",
+						"type": "varchar"
+					},
+					{
+						"name": "permanent_number",
+						"type": "smallint",
+						"precision": 5
+					},
+					{
+						"name": "driver_code",
+						"type": "char"
+					},
+					{
+						"name": "forename",
+						"type": "varchar"
+					},
+					{
+						"name": "surname",
+						"type": "varchar"
+					},
+					{
+						"name": "full_name",
+						"type": "varchar"
+					},
+					{
+						"name": "dob",
+						"type": "date"
+					},
+					{
+						"name": "nationality",
+						"type": "varchar"
+					}
+				],
+				"typeProperties": {
+					"schema": "gold",
+					"table": "dim_driver"
 				}
 			},
 			"dependsOn": [
